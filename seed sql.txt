@@ -1,0 +1,35 @@
+FILE 2: SQL/seed.sql   (run it AFTER schema.sql. The last line should print courses 6, projects 1, images 3.)
+
+-- seed.sql : the six courses, and the first project.
+-- Add the rest of your projects from the editor side of the site, or as INSERT statements here.
+
+INSERT INTO portfolio.course (code, title, term, description) VALUES
+    ('ALGCOM1', 'Algorithm and Complexity',                        '1st Semester SY 2026-2027', 'How fast algorithms run: time and space complexity, Big-O and Big-Theta, and the main algorithm design techniques.'),
+    ('HCORDI1', 'Cordillera: History and Socio-Cultural Heritage', '1st Semester SY 2026-2027', 'The history, peoples and cultural heritage of the Cordillera region.'),
+    ('DBMWEB1', 'Database Management and Web Systems',             '1st Semester SY 2026-2027', 'Designing relational databases in PostgreSQL and building web applications on them with ASP.NET Core MVC.'),
+    ('DITRUC2', 'Discrete Structures',                             '1st Semester SY 2026-2027', 'The mathematics behind computing: logic, sets, relations, functions, counting and graphs.'),
+    ('METHOD1', 'Methods of Research',                             '1st Semester SY 2026-2027', 'How to plan, carry out and report research.'),
+    ('OPSYSC1', 'Operating Systems',                               '1st Semester SY 2026-2027', 'How an operating system manages processes, memory, files and devices.');
+
+INSERT INTO portfolio.project (course_id, title, summary, details, tools, year_made) VALUES
+    ((SELECT course_id FROM portfolio.course WHERE code = 'DBMWEB1'),
+     'Library System',
+     'A web app for a university library: books, members, loans and notes, built with ASP.NET Core MVC on PostgreSQL in Supabase.',
+     'Staff can add, edit and delete books, members and notes, record loans and returns, and see which members have books out. Borrowing runs in one database transaction, so a member can never go over three books, and every form is checked in the browser and again on the server. Database refusals such as a duplicate email or a member who still has loans are shown as messages on the page.',
+     'ASP.NET Core MVC, C#, Npgsql, PostgreSQL (Supabase), Bootstrap',
+     2026);
+
+-- Placeholder pictures. Replace them with your own screenshots (public Supabase Storage URLs).
+INSERT INTO portfolio.project_image (project_id, image_url, caption, position)
+SELECT p.project_id, v.image_url, v.caption, v.position
+FROM   portfolio.project p
+CROSS  JOIN (VALUES
+    ('https://placehold.co/1280x720/151a24/7cf0c8.png?text=Books+list',  'The book list',                1),
+    ('https://placehold.co/1280x720/151a24/7cf0c8.png?text=Loans+page',  'The loans page',               2),
+    ('https://placehold.co/1280x720/151a24/7cf0c8.png?text=Borrow+form', 'Borrowing in one transaction', 3)
+) AS v(image_url, caption, position)
+WHERE  p.title = 'Library System';
+
+SELECT (SELECT COUNT(*) FROM portfolio.course)        AS courses,
+       (SELECT COUNT(*) FROM portfolio.project)       AS projects,
+       (SELECT COUNT(*) FROM portfolio.project_image) AS images;

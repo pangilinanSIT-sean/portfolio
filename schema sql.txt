@@ -1,0 +1,53 @@
+
+-- schema.sql : the portfolio database. It rebuilds the schema from scratch.
+
+DROP SCHEMA IF EXISTS portfolio CASCADE;
+CREATE SCHEMA portfolio;
+
+-- A course I have taken. The code (for example ALGCOM1) is unique.
+CREATE TABLE portfolio.course (
+    course_id    BIGINT        GENERATED ALWAYS AS IDENTITY,
+    code         VARCHAR(10)   NOT NULL,
+    title        VARCHAR(100)  NOT NULL,
+    term         VARCHAR(30),
+    description  TEXT,
+    CONSTRAINT pk_course             PRIMARY KEY (course_id),
+    CONSTRAINT uq_course_code        UNIQUE (code),
+    CONSTRAINT ck_course_code_format CHECK (code ~ '^[A-Z]{3,8}[0-9]{1,2}$')
+);
+
+-- A project made in a course. A course has many projects; a project belongs to one course.
+-- ON DELETE RESTRICT: a course that still has projects cannot be deleted.
+CREATE TABLE portfolio.project (
+    project_id  BIGINT        GENERATED ALWAYS AS IDENTITY,
+    course_id   BIGINT        NOT NULL,
+    title       VARCHAR(120)  NOT NULL,
+    summary     VARCHAR(300)  NOT NULL,
+    details     TEXT,
+    tools       VARCHAR(150),
+    year_made   SMALLINT      NOT NULL,
+    video_url   VARCHAR(200),
+    repo_url    VARCHAR(200),
+    CONSTRAINT pk_project              PRIMARY KEY (project_id),
+    CONSTRAINT fk_project_course       FOREIGN KEY (course_id) REFERENCES portfolio.course (course_id) ON DELETE RESTRICT,
+    CONSTRAINT uq_project_course_title UNIQUE (course_id, title),
+    CONSTRAINT ck_project_year         CHECK (year_made BETWEEN 2020 AND 2100)
+);
+
+CREATE INDEX ix_project_course ON portfolio.project (course_id);
+
+-- The pictures of a project. A project has many; a picture belongs to one project.
+-- ON DELETE CASCADE: deleting a project deletes its pictures with it.
+CREATE TABLE portfolio.project_image (
+    image_id    BIGINT        GENERATED ALWAYS AS IDENTITY,
+    project_id  BIGINT        NOT NULL,
+    image_url   VARCHAR(500)  NOT NULL,
+    caption     VARCHAR(150),
+    position    SMALLINT      NOT NULL DEFAULT 1,
+    CONSTRAINT pk_project_image     PRIMARY KEY (image_id),
+    CONSTRAINT fk_image_project     FOREIGN KEY (project_id) REFERENCES portfolio.project (project_id) ON DELETE CASCADE,
+    CONSTRAINT uq_image_project_url UNIQUE (project_id, image_url),
+    CONSTRAINT ck_image_position    CHECK (position >= 1)
+);
+
+CREATE INDEX ix_image_project ON portfolio.project_image (project_id);
